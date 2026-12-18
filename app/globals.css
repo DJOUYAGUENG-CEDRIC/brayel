@@ -1,0 +1,433 @@
+@import "tailwindcss";
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #e9e6f3;
+  color: #17212b;
+}
+
+.brayel-chat {
+  --surface: #fff;
+  --text: #242437;
+  --muted: #555768;
+  --accent: #6822ad;
+  --border: #e2dbf0;
+  --tint: #f5f0fc;
+  --thread: #209dcc;
+  --question: #bce3f4;
+  --question-border: #c6acec;
+  --reply-text: #17212b;
+  --reply-accent: #3390ec;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 560px;
+  margin-inline: auto;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0 44px #39226a29;
+}
+
+.brayel-chat[data-theme="dark"] {
+  --surface: #221a33;
+  --text: #f5efff;
+  --muted: #d2c0e6;
+  --accent: #e1bfff;
+  --border: #534265;
+  --tint: #312441;
+  --thread: #183954;
+  --question: #284968;
+  --question-border: #8064a6;
+  --reply-text: #f5efff;
+  color-scheme: dark;
+}
+
+.brayel-chat :is(button, a, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.brayel-header {
+  z-index: 2;
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 11px;
+  padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+  color: #fff;
+  background: linear-gradient(110deg, #5925a8, #7e35e8);
+  box-shadow: 0 3px 12px #36136a35;
+}
+
+.brayel-avatar {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 0 0 50px;
+  height: 50px;
+  place-items: center;
+  border: 2px solid #d9bbff;
+  border-radius: 34%;
+  background: #40217c;
+  font-size: 23px;
+  font-weight: 750;
+}
+
+.brayel-avatar-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
+  border-radius: inherit;
+}
+
+.brayel-avatar i {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #652ab8;
+  border-radius: 50%;
+  background: #43e2a1;
+}
+
+.brayel-identity { flex: 1; min-width: 0; }
+.brayel-identity h1 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.brayel-identity p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0 0;
+  color: #f0defd;
+  font-size: 13px;
+}
+.brayel-identity p::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6cebb5;
+  content: '';
+}
+
+.brayel-header-button {
+  z-index: 1;
+  display: grid;
+  width: 38px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.brayel-header-button:hover { background: #ffffff25; }
+.brayel-header-button svg { width: 23px; height: 23px; }
+
+.brayel-menu-backdrop { position: fixed; inset: 0; }
+.brayel-menu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  right: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 4px 20px #15102535;
+}
+
+.brayel-thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 14px 24px;
+  background: var(--thread);
+}
+.brayel-thread > * + * { margin-block-start: 13px; }
+
+.brayel-bubble {
+  max-width: 86%;
+  padding: 13px 16px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 2px 7px #1733461c;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.brayel-bubble-user {
+  border-radius: 18px 18px 6px 18px;
+  background: #6c2ab5;
+  color: #fff;
+}
+
+.brayel-bubble-assistant {
+  max-width: 80%;
+  padding: 10px 16px;
+  border-radius: 16px 16px 16px 4px;
+  color: var(--reply-text);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.875rem;
+}
+
+.brayel-questions { display: grid; gap: 10px; padding-top: 4px; }
+.brayel-questions button {
+  min-height: 56px;
+  padding: 12px 17px;
+  border: 2px solid var(--question-border);
+  border-radius: 17px;
+  background: var(--question);
+  color: var(--accent);
+  font-weight: 690;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.brayel-questions button:hover { border-color: var(--accent); }
+
+.brayel-typing { display: flex; gap: 4px; align-items: center; min-height: 16px; }
+.brayel-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.brayel-typing span:nth-child(2) { opacity: .7; }
+.brayel-typing span:nth-child(3) { opacity: .4; }
+
+.brayel-audio { width: min(86%, 390px); padding: 13px 15px; }
+.brayel-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 2px 5px #3024461c;
+}
+.brayel-player button { flex-shrink: 0; cursor: pointer; }
+.brayel-play {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: #149a51;
+  color: #fff;
+  box-shadow: 0 2px 7px #118b4a48;
+}
+.brayel-play svg { width: 20px; height: 20px; }
+.brayel-progress { display: grid; flex: 1; min-width: 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.brayel-progress input { width: 100%; min-width: 0; accent-color: #8d42dd; cursor: pointer; }
+.brayel-speed { padding: 5px 10px; border-radius: 20px; background: var(--tint); color: var(--accent); font-size: 13px; font-weight: 700; }
+
+.brayel-footer {
+  flex-shrink: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 -3px 16px #1e477c11;
+}
+
+.brayel-platforms { padding: 10px 14px 0; }
+.brayel-platform-panel {
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--tint);
+}
+.brayel-platform-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent) 10%, var(--tint)), var(--tint) 75%);
+  text-align: left;
+  cursor: pointer;
+}
+.brayel-platform-toggle:hover { background: color-mix(in srgb, var(--accent) 12%, var(--tint)); }
+.brayel-platform-icon {
+  display: grid;
+  flex: 0 0 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: #6822ad;
+  color: #fff;
+}
+.brayel-platform-title { flex: 1; font-size: 14px; font-weight: 750; line-height: 1.25; }
+.brayel-platform-disclosure {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.brayel-platform-toggle[aria-expanded="true"] .brayel-platform-disclosure svg { transform: rotate(180deg); }
+.brayel-platform-details {
+  max-height: min(38dvh, 276px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 9px 7px;
+}
+.brayel-platform-deposit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.brayel-platform-deposit { padding: 5px 2px 0; }
+.brayel-platform-deposit strong { color: var(--text); }
+.brayel-promo-group + .brayel-promo-group { margin-top: 7px; }
+.brayel-promo-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 2px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.brayel-group-code { min-height: 26px; padding: 2px 8px; }
+.brayel-platform-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.brayel-bookmaker {
+  min-width: 0;
+}
+.brayel-bookmaker-name {
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 2vw, 14px);
+  min-height: 48px;
+  padding: 6px clamp(7px, 2vw, 12px);
+  border-radius: 19px;
+  background: #eff2f6;
+  color: #10294e;
+}
+.brayel-bookmaker-name:hover { background: #e3eaf3; }
+.brayel-bookmaker-name strong {
+  min-width: 0;
+  font-size: clamp(12px, 3.5vw, 17px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.brayel-bookmaker-mark {
+  display: grid;
+  flex: 0 0 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: #6822ad;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.brayel-promo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr);
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+.brayel-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--accent);
+  text-align: left;
+  cursor: pointer;
+}
+.brayel-code:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.brayel-code strong { display: block; font-size: 13px; letter-spacing: .04em; line-height: 1.2; }
+.brayel-code small { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; }
+.brayel-code svg { flex-shrink: 0; }
+.brayel-quick-code { min-height: 44px; }
+.brayel-whatsapp {
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  margin: 0 8px 7px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  color: #085b34;
+  font-size: 12px;
+  font-weight: 700;
+}
+.brayel-whatsapp:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+.brayel-chat[data-theme="dark"] .brayel-whatsapp { color: #93ecba; }
+.brayel-copy-error { margin: 0; padding: 0 10px 8px; color: var(--text); font-size: 12px; }
+
+.brayel-input { display: flex; align-items: center; gap: 9px; padding: 14px 14px 15px; }
+.brayel-input input {
+  flex: 1;
+  min-width: 0;
+  height: 51px;
+  padding: 0 19px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--tint);
+  color: var(--text);
+  font-size: 16px;
+}
+.brayel-input input::placeholder { color: var(--muted); opacity: .8; }
+.brayel-input button {
+  display: grid;
+  flex: 0 0 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: #7534c7;
+  color: #fff;
+  box-shadow: 0 4px 10px #6a29c33d;
+  cursor: pointer;
+}
+.brayel-input button:disabled { background: #bda1ec; cursor: default; }
+.brayel-input button svg { width: 20px; height: 20px; }
+
+.markdown { line-height: 1.6; }
+.markdown p { margin: 0 0 0.5rem; }
+.markdown p:last-child { margin-bottom: 0; }
+.markdown ul, .markdown ol { padding-left: 1.25rem; margin: .25rem 0 .5rem; }
+.markdown ul { list-style: disc; }
+.markdown ol { list-style: decimal; }
+.markdown li { margin-bottom: .15rem; }
+.markdown strong { font-weight: 700; color: var(--reply-accent); }
+.markdown a { color: var(--reply-accent); text-decoration: underline; word-break: break-all; }
+.markdown code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--reply-accent);
+  font-size: 0.85em;
+}
+
+@media (min-width: 480px) {
+  .brayel-header { padding-inline: 19px; gap: 14px; }
+  .brayel-thread { padding-inline: 18px; }
+  .brayel-platforms, .brayel-input { padding-inline: 20px; }
+}
